@@ -1,0 +1,7 @@
+# termos.json é versionado (necessário para o Netlify)
+# Excluir apenas backups locais e cache Python
+termos_*.json
+__pycache__/
+*.pyc
+*.pyo
+.env

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SolyLluvia · Términos</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f6f8fa;--card:#fff;--border:#e5e7eb;
+  --text:#111827;--text2:#6b7280;
+  --green:#16a34a;--red:#dc2626;--blue:#2563eb;--yel:#d97706;
+  --sh:0 1px 2px rgba(0,0,0,.06);
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column}
+
+/* ── Header ── */
+header{flex-shrink:0;background:#fff;border-bottom:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:var(--sh)}
+.htitle{font-size:15px;font-weight:700}
+.hmeta{font-size:11px;color:var(--text2);margin-top:1px}
+.tabs{display:flex;gap:4px}
+.tab{background:none;border:1.5px solid var(--border);border-radius:20px;color:var(--text2);cursor:pointer;font-size:12px;font-weight:600;padding:4px 14px;transition:all .15s}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.tab:hover:not(.on){border-color:var(--blue);color:var(--blue)}
+
+/* ── Pages ── */
+.pg{flex:1;display:none;flex-direction:column;overflow:hidden;min-height:0}
+.pg.on{display:flex}
+
+/* ── Stats bar ── */
+.statsbar{flex-shrink:0;background:#fff;border-bottom:1px solid var(--border);padding:6px 20px;display:flex;gap:18px;overflow-x:auto;white-space:nowrap}
+.st{font-size:12px;display:flex;align-items:center;gap:4px}
+.stl{color:var(--text2)}
+.st b{font-weight:700}
+.green{color:var(--green)}.red{color:var(--red)}.yel{color:var(--yel)}
+
+/* ── Toolbar ── */
+.toolbar{flex-shrink:0;padding:8px 20px;display:flex;gap:7px;flex-wrap:wrap;background:var(--bg);border-bottom:1px solid var(--border);align-items:center}
+.srch{flex:1;min-width:160px;background:#fff;border:1.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;padding:6px 12px;outline:none}
+.srch:focus{border-color:var(--blue)}
+.fb{background:#fff;border:1.5px solid var(--border);border-radius:6px;color:var(--text2);cursor:pointer;font-size:11px;font-weight:600;padding:5px 11px;transition:all .15s;white-space:nowrap}
+.fb.on{border-color:var(--blue);color:var(--blue);background:#eff6ff}
+select.sort{background:#fff;border:1.5px solid var(--border);border-radius:6px;color:var(--text2);font-size:11px;font-weight:600;padding:5px 8px;cursor:pointer;outline:none}
+
+/* ── List ── */
+.listwrap{flex:1;overflow-y:auto;min-height:0;background:var(--bg)}
+#spacer-t,#spacer-b{width:100%}
+.card{height:76px;display:flex;align-items:center;padding:0 16px;gap:12px;background:#fff;border-bottom:1px solid var(--border);transition:background .1s}
+.card:hover{background:#fafafa}
+.card.man{border-left:3px solid var(--green)}
+.card.neg{border-left:3px solid var(--red);opacity:.8}
+.cinfo{flex:1;min-width:0;overflow:hidden}
+.cterm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:3px}
+.card.man .cterm{color:#15803d}
+.card.neg .cterm{color:#b91c1c}
+.cmeta{font-size:11px;color:var(--text2);display:flex;gap:10px;flex-wrap:nowrap;overflow:hidden;margin-bottom:2px}
+.cmeta b{color:var(--text);font-weight:600}
+.cv{color:var(--green) !important;font-weight:700 !important}
+.ccamp{font-size:10px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.cbadge{display:inline-block;border-radius:3px;font-size:9px;font-weight:700;padding:1px 5px;text-transform:uppercase;letter-spacing:.3px}
+.cb-toldos{background:#dbeafe;color:#1d4ed8}
+.cb-pergola{background:#f3e8ff;color:#7c3aed}
+.cb-other{background:#f3f4f6;color:#6b7280}
+.tag{display:inline-block;border-radius:3px;font-size:9px;font-weight:700;padding:1px 4px;margin-right:4px;text-transform:uppercase;vertical-align:middle;letter-spacing:.3px}
+.tag-add{background:#dcfce7;color:#15803d}
+.tag-exc{background:#fee2e2;color:#b91c1c}
+.tag-var{background:#f3f4f6;color:#6b7280}
+.cbtns{display:flex;flex-direction:column;gap:5px;flex-shrink:0}
+.bm,.bn{border:2px solid;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700;padding:4px 10px;transition:all .12s;min-width:52px}
+.bm{border-color:var(--green);color:var(--green);background:#f0fdf4}
+.bm.on,.bm:hover{background:var(--green);color:#fff}
+.bn{border-color:var(--red);color:var(--red);background:#fff5f5}
+.bn.on,.bn:hover{background:var(--red);color:#fff}
+.empty,.loading-state{padding:60px 20px;text-align:center;color:var(--text2);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.spinner{width:32px;height:32px;border:3px solid var(--border);border-radius:50%;border-top-color:var(--blue);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── Footer ── */
+footer{flex-shrink:0;background:#fff;border-top:1px solid var(--border);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 -2px 8px rgba(0,0,0,.05)}
+.fprog{font-size:12px;color:var(--text2)}
+.frow{display:flex;gap:8px}
+.btn-copy{background:#fff;border:1.5px solid var(--border);border-radius:7px;color:var(--text);cursor:pointer;font-size:13px;font-weight:600;padding:8px 16px;transition:all .15s}
+.btn-copy:hover{border-color:var(--blue);color:var(--blue)}
+.btn-done{background:var(--blue);border:none;border-radius:7px;color:#fff;cursor:pointer;font-size:13px;font-weight:700;padding:8px 20px;transition:all .15s}
+.btn-done:hover{background:#1d4ed8}
+.btn-send{background:#25d366;border:none;border-radius:7px;color:#fff;cursor:pointer;font-size:13px;font-weight:700;padding:8px 20px;transition:all .15s}
+.btn-send:hover{background:#1ebe58}
+.btn-send:disabled{opacity:.5;cursor:not-allowed}
+.btn-back{background:none;border:none;color:var(--blue);cursor:pointer;font-size:13px;font-weight:600;padding:0;margin-bottom:12px}
+
+/* ── Report page ── */
+.rep-inner{flex:1;overflow-y:auto;padding:20px;min-height:0}
+.rep-head{margin-bottom:16px}
+.rep-head h2{font-size:18px;font-weight:700;margin-bottom:2px}
+.rep-head .rmeta{font-size:12px;color:var(--text2)}
+.sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.sum-card{background:#fff;border:1px solid var(--border);border-radius:9px;padding:14px;text-align:center;box-shadow:var(--sh)}
+.snum{font-size:26px;font-weight:800}
+.slbl{font-size:11px;color:var(--text2);margin-top:2px}
+.rep-sec{margin-bottom:22px}
+.rep-sec h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px;padding-bottom:5px;border-bottom:2px solid}
+.sec-neg h3{color:var(--red);border-color:#fecaca}
+.sec-man h3{color:var(--green);border-color:#bbf7d0}
+.sec-pen h3{color:var(--yel);border-color:#fde68a}
+.rep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.rep-item{background:#fff;border:1px solid var(--border);border-radius:7px;padding:8px 11px;box-shadow:var(--sh)}
+.sec-neg .rep-item{border-left:3px solid var(--red)}
+.sec-man .rep-item{border-left:3px solid var(--green)}
+.ri-text{font-size:12px;font-weight:600;margin-bottom:2px}
+.ri-meta{font-size:10px;color:var(--text2)}
+.ri-camp{font-size:9px;color:var(--text2);opacity:.7;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── Toast ── */
+.toast{position:fixed;top:60px;right:16px;background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:10px 14px;font-size:13px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:999;opacity:0;transform:translateY(-4px);transition:all .2s;pointer-events:none;max-width:300px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--red)}
+
+@media(max-width:600px){
+  .cbtns{flex-direction:row}
+  .bm,.bn{padding:4px 8px;font-size:11px;min-width:44px}
+  .statsbar{gap:12px}
+}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ── HEADER ── -->
+<header>
+  <div>
+    <div class="htitle">SolyLluvia · Revisión de Términos</div>
+    <div class="hmeta" id="hmeta">A carregar...</div>
+  </div>
+  <nav class="tabs" id="camp-tabs">
+    <button class="tab on" data-tab="all">Todas</button>
+    <button class="tab" data-tab="toldos">Toldos</button>
+    <button class="tab" data-tab="pergola">Pérgola</button>
+  </nav>
+</header>
+
+<!-- ── PAGE: REVISÃO ── -->
+<div id="pg-rev" class="pg on">
+
+  <div class="statsbar">
+    <span class="st"><span class="stl">Total</span><b id="s-total">—</b></span>
+    <span class="st"><span class="stl">Filtrados</span><b id="s-filt">—</b></span>
+    <span class="st"><span class="stl">Manter</span><b id="s-man" class="green">0</b></span>
+    <span class="st"><span class="stl">Negativar</span><b id="s-neg" class="red">0</b></span>
+    <span class="st"><span class="stl">Pendentes</span><b id="s-pen" class="yel">—</b></span>
+    <span class="st"><span class="stl">Custo</span><b id="s-cost">—</b></span>
+    <span class="st"><span class="stl">Conv</span><b id="s-conv" class="green">—</b></span>
+  </div>
+
+  <div class="toolbar">
+    <input id="srch" class="srch" type="text" placeholder="Buscar término..." oninput="onSearch()">
+    <button class="fb on" data-f="all" onclick="setF(this,'all')">Todos</button>
+    <button class="fb" data-f="pen" onclick="setF(this,'pen')">Pendentes</button>
+    <button class="fb" data-f="man" onclick="setF(this,'man')">Mantidos</button>
+    <button class="fb" data-f="neg" onclick="setF(this,'neg')">Negativar</button>
+    <button class="fb" id="f-conv" onclick="toggleConv()">Conv&gt;0</button>
+    <select class="sort" id="sort-sel" onchange="onSort()">
+      <option value="cost">↓ Custo</option>
+      <option value="clicks">↓ Cliques</option>
+      <option value="impr">↓ Impressões</option>
+      <option value="conv">↓ Conv</option>
+    </select>
+  </div>
+
+  <div class="listwrap" id="listwrap" onscroll="onScroll()">
+    <div id="spacer-t"></div>
+    <div id="list"></div>
+    <div id="spacer-b"></div>
+    <div class="empty" id="empty" style="display:none">Nenhum termo encontrado.</div>
+    <div class="loading-state" id="loading">
+      <div class="spinner"></div>
+      <span>A carregar termos...</span>
+    </div>
+  </div>
+
+  <footer>
+    <span class="fprog" id="fprog">—</span>
+    <div class="frow">
+      <button class="btn-copy" onclick="copyNeg()">Copiar Negativar</button>
+      <button class="btn-done" onclick="goRep()">Concluído →</button>
+    </div>
+  </footer>
+
+</div><!-- pg-rev -->
+
+<!-- ── PAGE: RELATÓRIO ── -->
+<div id="pg-rep" class="pg">
+
+  <div class="rep-inner" id="rep-inner">
+    <div class="rep-head">
+      <button class="btn-back" onclick="goRev()">← Voltar</button>
+      <h2>Relatório de Negativação</h2>
+      <div class="rmeta" id="rep-meta"></div>
+    </div>
+    <div class="sum-grid">
+      <div class="sum-card"><div id="r-man" class="snum green">0</div><div class="slbl">Mantidos</div></div>
+      <div class="sum-card"><div id="r-neg" class="snum red">0</div><div class="slbl">A negativar</div></div>
+      <div class="sum-card"><div id="r-pen" class="snum yel">0</div><div class="slbl">Pendentes</div></div>
+    </div>
+    <div id="rep-body"></div>
+  </div>
+
+  <footer>
+    <span class="fprog" id="rep-info">Revise antes de enviar</span>
+    <div class="frow">
+      <button class="btn-copy" onclick="copyNeg()">Copiar Negativar</button>
+      <button class="btn-send" id="btn-send" onclick="enviar()">Enviar WhatsApp</button>
+    </div>
+  </footer>
+
+</div><!-- pg-rep -->
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let TERMS = [], META = {}, dec = {}, decKey = "";
+let fTerms = [];   // [{...t, _i, _d}] after filter+sort
+let tab = "all", filt = "all", convOnly = false, sortBy = "cost", searchQ = "";
+
+const CARD_H = 76;
+const BUFFER = 12;
+
+// ZAPI (populate se disponível)
+const ZAPI_INST  = "";
+const ZAPI_TOKEN = "";
+const ZAPI_CTOK  = "";
+const MEU_NUM    = "351931394116";
+
+// ── Init ───────────────────────────────────────────────────────
+async function init() {
+  try {
+    const r = await fetch("termos.json?" + Date.now());
+    if (!r.ok) throw new Error("termos.json não encontrado (HTTP " + r.status + ")");
+    const data = await r.json();
+    META  = data.meta;
+    TERMS = data.terms;
+
+    decKey = "slv_dec_" + META.date_from + "_" + META.date_to;
+    try { dec = JSON.parse(localStorage.getItem(decKey) || "{}"); } catch(_) { dec = {}; }
+
+    const period = META.date_from === META.date_to
+      ? fmtDate(META.date_from)
+      : fmtDate(META.date_from) + " – " + fmtDate(META.date_to);
+    g("hmeta").textContent = period + " · " + META.total_terms.toLocaleString("pt-PT") + " termos · €" + META.total_cost.toFixed(2);
+
+    g("loading").style.display = "none";
+
+    // Build campaign tabs dynamically
+    const slugs = new Set(TERMS.map(t => campSlug(t.c)));
+    const tabNav = g("camp-tabs");
+    tabNav.querySelectorAll("[data-tab]:not([data-tab='all'])").forEach(b => {
+      b.style.display = slugs.has(b.dataset.tab) ? "" : "none";
+    });
+
+    applyAll();
+  } catch (e) {
+    g("loading").innerHTML = "<span style='color:var(--red)'>Erro: " + esc(e.message) + "</span>";
+  }
+}
+
+// ── Campaign slug ──────────────────────────────────────────────
+function campSlug(name) {
+  name = (name || "").toLowerCase();
+  if (name.includes("toldo"))  return "toldos";
+  if (name.includes("perg"))   return "pergola";
+  return "other";
+}
+
+// ── Filter + sort ──────────────────────────────────────────────
+function applyAll() {
+  const q = searchQ.toLowerCase();
+  fTerms = [];
+  TERMS.forEach((t, i) => {
+    if (tab !== "all" && campSlug(t.c) !== tab) return;
+    const d = dec[i] || "pen";
+    if (filt !== "all" && d !== filt) return;
+    if (convOnly && t.v <= 0) return;
+    if (q && !t.t.toLowerCase().includes(q)) return;
+    fTerms.push(Object.assign({}, t, { _i: i, _d: d }));
+  });
+  fTerms.sort((a, b) => {
+    if (sortBy === "cost")   return b.e - a.e;
+    if (sortBy === "clicks") return b.k - a.k;
+    if (sortBy === "impr")   return b.i - a.i;
+    if (sortBy === "conv")   return b.v - a.v;
+    return 0;
+  });
+  updateStats();
+  g("listwrap").scrollTop = 0;
+  renderV(0);
+}
+
+function updateStats() {
+  const nM = Object.values(dec).filter(x => x === "man").length;
+  const nN = Object.values(dec).filter(x => x === "neg").length;
+  const nP = TERMS.length - nM - nN;
+  g("s-total").textContent = TERMS.length.toLocaleString("pt-PT");
+  g("s-filt").textContent  = fTerms.length.toLocaleString("pt-PT");
+  g("s-man").textContent   = nM;
+  g("s-neg").textContent   = nN;
+  g("s-pen").textContent   = nP;
+  g("s-cost").textContent  = "€" + fTerms.reduce((a, t) => a + t.e, 0).toFixed(2);
+  g("s-conv").textContent  = fTerms.reduce((a, t) => a + t.v, 0).toFixed(1);
+  const rev = nM + nN;
+  g("fprog").textContent   = rev + " de " + TERMS.length + " revisados (" + (TERMS.length ? Math.round(rev / TERMS.length * 100) : 0) + "%)";
+  g("empty").style.display = fTerms.length === 0 && TERMS.length > 0 ? "block" : "none";
+}
+
+// ── Virtual render ─────────────────────────────────────────────
+function onScroll() { renderV(g("listwrap").scrollTop); }
+
+function renderV(scrollTop) {
+  const total = fTerms.length;
+  if (total === 0) {
+    g("spacer-t").style.height = "0px";
+    g("spacer-b").style.height = "0px";
+    g("list").innerHTML = "";
+    return;
+  }
+  const viewH = g("listwrap").clientHeight;
+  const start = Math.max(0, Math.floor(scrollTop / CARD_H) - BUFFER);
+  const end   = Math.min(total, Math.ceil((scrollTop + viewH) / CARD_H) + BUFFER);
+
+  g("spacer-t").style.height = (start * CARD_H) + "px";
+  g("spacer-b").style.height = ((total - end) * CARD_H) + "px";
+  g("list").innerHTML = fTerms.slice(start, end).map(cardHtml).join("");
+}
+
+function cardHtml(t) {
+  const d  = t._d;
+  const cl = d === "man" ? " man" : d === "neg" ? " neg" : "";
+  const tgCl = t.s === "ADDED" ? "tag-add" : t.s === "EXCLUDED" ? "tag-exc" : "tag-var";
+  const tgLb = t.s === "ADDED" ? "ativa"   : t.s === "EXCLUDED" ? "neg"     : "var";
+  const cs   = campSlug(t.c);
+  const cbCl = cs === "toldos" ? "cb-toldos" : cs === "pergola" ? "cb-pergola" : "cb-other";
+  const convHtml = t.v > 0
+    ? '<b class="cv">' + t.v + '</b>'
+    : '<b>0</b>';
+  return '<div class="card' + cl + '" data-idx="' + t._i + '" style="height:' + CARD_H + 'px">'
+    + '<div class="cinfo">'
+    + '<div class="cterm"><span class="tag ' + tgCl + '">' + tgLb + '</span>' + esc(t.t) + '</div>'
+    + '<div class="cmeta">'
+    + '<span>Imp <b>' + t.i.toLocaleString("pt-PT") + '</b></span>'
+    + '<span>Cli <b>' + t.k + '</b></span>'
+    + '<span>€<b>' + t.e.toFixed(2) + '</b></span>'
+    + '<span>Conv ' + convHtml + '</span>'
+    + '<span>CTR <b>' + t.r.toFixed(1) + '%</b></span>'
+    + '</div>'
+    + '<div class="ccamp"><span class="cbadge ' + cbCl + '">' + cs + '</span>' + esc(t.c) + '</div>'
+    + '</div>'
+    + '<div class="cbtns">'
+    + '<button class="bm' + (d === "man" ? " on" : "") + '" data-action="man">✓</button>'
+    + '<button class="bn' + (d === "neg" ? " on" : "") + '" data-action="neg">✗</button>'
+    + '</div>'
+    + '</div>';
+}
+
+// ── Click delegation ───────────────────────────────────────────
+document.getElementById("list").addEventListener("click", function(e) {
+  const btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  const card = btn.closest("[data-idx]");
+  if (!card) return;
+  mark(+card.dataset.idx, btn.dataset.action);
+});
+
+function mark(i, d) {
+  if (dec[i] === d) delete dec[i]; else dec[i] = d;
+  localStorage.setItem(decKey, JSON.stringify(dec));
+
+  const newD = dec[i] || "pen";
+
+  // Update DOM in place if card is visible
+  const card = document.querySelector('.card[data-idx="' + i + '"]');
+  if (card) {
+    card.className = "card" + (newD === "man" ? " man" : newD === "neg" ? " neg" : "");
+    card.querySelector(".bm").classList.toggle("on", newD === "man");
+    card.querySelector(".bn").classList.toggle("on", newD === "neg");
+  }
+
+  // If filter makes this card disappear, re-apply
+  const visible = filt === "all" || filt === newD;
+  if (!visible) applyAll(); else updateStats();
+}
+
+// ── Controls ───────────────────────────────────────────────────
+document.querySelectorAll("[data-tab]").forEach(btn =>
+  btn.addEventListener("click", function() {
+    tab = this.dataset.tab;
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+    applyAll();
+  })
+);
+
+function setF(btn, f) {
+  filt = f;
+  document.querySelectorAll(".fb[data-f]").forEach(b => b.classList.toggle("on", b.dataset.f === f));
+  applyAll();
+}
+function toggleConv() {
+  convOnly = !convOnly;
+  g("f-conv").classList.toggle("on", convOnly);
+  applyAll();
+}
+function onSearch() { searchQ = g("srch").value; applyAll(); }
+function onSort()   { sortBy  = g("sort-sel").value; applyAll(); }
+
+// ── Page switch ────────────────────────────────────────────────
+function goRep() {
+  g("pg-rev").classList.remove("on");
+  g("pg-rep").classList.add("on");
+  buildRep();
+}
+function goRev() {
+  g("pg-rep").classList.remove("on");
+  g("pg-rev").classList.add("on");
+}
+
+// ── Report ─────────────────────────────────────────────────────
+function buildRep() {
+  const man = [], neg = [], pen = [];
+  TERMS.forEach((t, i) => {
+    const d = dec[i] || "pen";
+    if (d === "man") man.push(Object.assign({}, t, { _i: i }));
+    else if (d === "neg") neg.push(Object.assign({}, t, { _i: i }));
+    else pen.push(Object.assign({}, t, { _i: i }));
+  });
+  g("r-man").textContent = man.length;
+  g("r-neg").textContent = neg.length;
+  g("r-pen").textContent = pen.length;
+  const period = META.date_from === META.date_to ? fmtDate(META.date_from) : fmtDate(META.date_from) + " – " + fmtDate(META.date_to);
+  g("rep-meta").textContent = "SolyLluvia · " + period + " · Conta 120-531-4362";
+  g("rep-info").textContent = neg.length + " a negativar · " + man.length + " mantidos";
+
+  const secs = [
+    { list: neg, cls: "sec-neg", lbl: neg.length + " A negativar" },
+    { list: man, cls: "sec-man", lbl: man.length + " Mantidos" },
+    { list: pen, cls: "sec-pen", lbl: pen.length + " Sem decisão" },
+  ].filter(s => s.list.length > 0);
+
+  g("rep-body").innerHTML = secs.map(s =>
+    '<div class="rep-sec ' + s.cls + '">'
+    + '<h3>' + s.lbl + '</h3>'
+    + '<div class="rep-grid">'
+    + s.list.map(t =>
+        '<div class="rep-item">'
+        + '<div class="ri-text">' + esc(t.t) + '</div>'
+        + '<div class="ri-meta">' + t.i.toLocaleString("pt-PT") + ' imp · €' + t.e.toFixed(2) + (t.v > 0 ? ' · ' + t.v + ' conv' : '') + '</div>'
+        + '<div class="ri-camp">' + esc(t.c) + '</div>'
+        + '</div>'
+      ).join("")
+    + '</div></div>'
+  ).join("");
+  g("rep-inner").scrollTop = 0;
+}
+
+// ── Copy ───────────────────────────────────────────────────────
+function copyNeg() {
+  const neg = TERMS.filter((_, i) => dec[i] === "neg").map(t => t.t);
+  if (!neg.length) { toast("Nenhum termo a negativar ainda.", ""); return; }
+  navigator.clipboard.writeText(neg.join("\n"))
+    .then(() => toast("✓ " + neg.length + " termos copiados.", "ok"))
+    .catch(() => {
+      // fallback
+      const ta = document.createElement("textarea");
+      ta.value = neg.join("\n");
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      toast("✓ " + neg.length + " termos copiados.", "ok");
+    });
+}
+
+// ── WhatsApp ───────────────────────────────────────────────────
+function buildMsg() {
+  const man = [], neg = [], pen = [];
+  TERMS.forEach((t, i) => {
+    const d = dec[i] || "pen";
+    if (d === "man") man.push(t.t);
+    else if (d === "neg") neg.push(t.t);
+    else pen.push(t.t);
+  });
+  const period = META.date_from === META.date_to ? fmtDate(META.date_from) : fmtDate(META.date_from) + " – " + fmtDate(META.date_to);
+  let m = "📊 *Relatório de Negativação — SolyLluvia*\n";
+  m += "📅 " + period + " · Conta 120-531-4362\n\n";
+  m += "✅ *Mantidos:* " + man.length + "\n";
+  m += "❌ *A negativar:* " + neg.length + "\n";
+  m += "⏳ *Sem decisão:* " + pen.length + "\n\n";
+  if (neg.length) { m += "*— A NEGATIVAR (" + neg.length + ") —*\n"; neg.forEach(t => { m += "• " + t + "\n"; }); m += "\n"; }
+  return m;
+}
+
+async function enviar() {
+  if (!ZAPI_INST) { toast("ZAPI não configurado. Usa 'Copiar Negativar'.", ""); return; }
+  const btn = g("btn-send");
+  btn.disabled = true; btn.textContent = "Enviando...";
+  try {
+    const msg = buildMsg();
+    await fetch(
+      "https://api.z-api.io/instances/" + ZAPI_INST + "/token/" + ZAPI_TOKEN + "/send-text",
+      { method: "POST", headers: { "Content-Type": "application/json", "Client-Token": ZAPI_CTOK },
+        body: JSON.stringify({ phone: MEU_NUM, message: msg }) }
+    );
+    toast("✓ Enviado!", "ok");
+    btn.textContent = "✓ Enviado!"; btn.style.background = "var(--green)";
+  } catch (e) {
+    toast("❌ " + e.message, "err");
+    btn.disabled = false; btn.textContent = "Tentar novamente";
+  }
+}
+
+// ── Utils ──────────────────────────────────────────────────────
+function g(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmtDate(d) { if (!d) return ""; const p = d.split("-"); return p[2]+"/"+p[1]+"/"+p[0]; }
+function toast(msg, type) {
+  const el = g("toast");
+  el.textContent = msg;
+  el.className = "toast show" + (type ? " " + type : "");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 3500);
+}
+
+// ── Boot ───────────────────────────────────────────────────────
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
